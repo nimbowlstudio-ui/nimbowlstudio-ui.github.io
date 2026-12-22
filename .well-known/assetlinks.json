@@ -1,0 +1,11 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "eu.joinly.app",
+    "sha256_cert_fingerprints": [
+      "BB:D9:09:3A:67:66:B1:C1:95:B7:26:FC:9F:12:0E:2B:AD:AA:D9:6E:26:23:74:B5:52:69:6E:4B:81:67:7E:BD",
+      "2B:0B:82:77:21:17:F1:BC:26:BE:23:C5:00:6F:94:04:A7:4C:AA:69:37:7C:A5:63:66:A7:5D:73:2F:FB:9B:54"
+    ]
+  }
+}]
