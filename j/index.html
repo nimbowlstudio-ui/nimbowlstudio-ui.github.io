@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Join my group on JOINLY</title>
+<meta property="og:title" content="Join my group on JOINLY">
+<meta property="og:description" content="See each other on the map for this trip or event. Sharing stops automatically.">
+<meta name="robots" content="noindex">
+<style>
+  :root{--blue:#3769E8;--ink:#1a2233;--soft:#5b6478;--bg:#f4f6fb}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+  main{max-width:440px;margin:0 auto;padding:40px 20px}
+  .logo{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,#3769E8,#1BB3A6);display:grid;place-items:center;color:#fff;font-size:34px}
+  h1{font-size:26px;margin:20px 0 6px}
+  p{color:var(--soft);margin:0 0 20px}
+  .code{font:700 28px/1 ui-monospace,Menlo,monospace;letter-spacing:4px;background:#fff;border-radius:14px;padding:14px;text-align:center;margin:0 0 24px}
+  .btn{display:block;width:100%;text-align:center;text-decoration:none;font-weight:600;padding:15px;border-radius:14px;margin:0 0 12px;border:0;font-size:16px}
+  .primary{background:var(--blue);color:#fff}
+  .secondary{background:#fff;color:var(--blue);border:1.5px solid #d5ddf5}
+  ol{padding-left:20px;color:var(--soft)} ol li{margin:0 0 10px} ol a{color:var(--blue)}
+  .card{background:#fff;border-radius:16px;padding:18px 18px 6px;margin:0 0 16px}
+  .small{font-size:13px;color:var(--soft)}
+  [hidden]{display:none!important}
+</style>
+<script src="../links.js"></script>
+</head>
+<body>
+<main>
+  <div class="logo">📍</div>
+  <h1 data-t="title"></h1>
+  <p data-t="sub"></p>
+  <div class="code" id="code"></div>
+
+  <section id="android" hidden>
+    <a class="btn primary" id="open" data-t="open"></a>
+    <div class="card" id="testing" hidden>
+      <b data-t="first_time"></b>
+      <ol>
+        <li><a id="group" target="_blank" rel="noopener" data-t="step1"></a></li>
+        <li><a id="optin" target="_blank" rel="noopener" data-t="step2"></a></li>
+        <li><a id="install" data-t="step3"></a></li>
+      </ol>
+    </div>
+    <a class="btn secondary" id="web2" data-t="web_instead"></a>
+  </section>
+
+  <section id="other" hidden>
+    <a class="btn primary" id="web" data-t="web"></a>
+    <p class="small" data-t="web_note"></p>
+    <a class="btn secondary" id="play" data-t="android_link"></a>
+  </section>
+</main>
+<script>
+const T = {
+  en: {
+    title: 'You are invited to a JOINLY group', sub: 'See each other on the map for this trip or event. Sharing stops automatically when the group ends.',
+    open: 'Open in JOINLY', first_time: 'First time? Get the app (test version):',
+    step1: 'Join the JOINLY testers group', step2: 'Accept the test invitation', step3: 'Install JOINLY from Google Play',
+    web_instead: 'Use in the browser instead', web: 'Open in the browser',
+    web_note: 'Works on iPhone in Safari. Your location is shared while the page is open.',
+    android_link: 'Have Android? Get the app',
+  },
+  lt: {
+    title: 'Esi pakviestas į JOINLY grupę', sub: 'Matykite vieni kitus žemėlapyje kelionės ar renginio metu. Dalijimasis baigiasi automatiškai, kai baigiasi grupė.',
+    open: 'Atidaryti JOINLY', first_time: 'Pirmą kartą? Įsidiek programėlę (testinė versija):',
+    step1: 'Prisijunk prie JOINLY testuotojų grupės', step2: 'Priimk testavimo kvietimą', step3: 'Įdiek JOINLY iš Google Play',
+    web_instead: 'Naudoti naršyklėje', web: 'Atidaryti naršyklėje',
+    web_note: 'Veikia iPhone Safari naršyklėje. Tavo vieta rodoma, kol puslapis atidarytas.',
+    android_link: 'Turi Android? Įsidiek programėlę',
+  },
+};
+const L = JOINLY_LINKS;
+const lang = (navigator.language || 'en').toLowerCase().startsWith('lt') ? 'lt' : 'en';
+document.documentElement.lang = lang;
+document.querySelectorAll('[data-t]').forEach(e => e.textContent = T[lang][e.dataset.t]);
+
+const code = ((new URLSearchParams(location.search).get('c') || location.hash.slice(1)) || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 6);
+document.getElementById('code').textContent = code || '——————';
+
+const play = 'https://play.google.com/store/apps/details?id=' + L.PLAY_PACKAGE + '&referrer=' + encodeURIComponent('c=' + code);
+const webUrl = '../app/?c=' + code;
+const isAndroid = /Android/i.test(navigator.userAgent);
+
+document.getElementById(isAndroid ? 'android' : 'other').hidden = false;
+document.getElementById('web').href = webUrl;
+document.getElementById('web2').href = webUrl;
+document.getElementById('play').href = play;
+document.getElementById('install').href = play;
+document.getElementById('group').href = L.TESTERS_GROUP;
+document.getElementById('optin').href = L.TESTING_OPT_IN;
+document.getElementById('testing').hidden = !L.TESTING;
+// Installed app → opens straight in JOINLY; otherwise Chrome falls back to Google Play.
+document.getElementById('open').href = 'intent://join/' + code + '#Intent;scheme=joinly;package=' + L.PLAY_PACKAGE +
+  ';S.browser_fallback_url=' + encodeURIComponent(L.TESTING ? L.TESTING_OPT_IN : play) + ';end';
+</script>
+</body>
+</html>
