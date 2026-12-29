@@ -171,15 +171,21 @@ $('join').onclick = async () => {
   openGroup(data);
 };
 
+// OpenStreetMap's own tiles: no key, fine for light use (operations.osmfoundation.org/policies/tiles).
+function initMap() {
+  map = L.map('map', {zoomControl: false}).setView([54.6872, 25.2797], 12);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+}
+
+// Members' phones answer with a fresh position; it arrives through the live channel.
+const askLocations = () => group && sb.rpc('request_locations', {p_group: group.id}).then(() => {}, () => {});
+
 async function openGroup(id) {
   const {data: g} = await sb.from('groups').select().eq('id', id).single();
   group = g;
   show('map');
-  if (!map) {
-    map = L.map('map', {zoomControl: false, attributionControl: true}).setView([54.6872, 25.2797], 12);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      maxZoom: 20, attribution: '© OpenStreetMap © CARTO'}).addTo(map);
-  }
+  if (!map) initMap();
   setTimeout(() => map.invalidateSize(), 50);
   renderHeader();
   await Promise.all([loadMembers(), loadLocs()]);
@@ -187,6 +193,7 @@ async function openGroup(id) {
   const me = members[user.id];
   if (me && me.sharing) startSharing();
   render();
+  askLocations();
 }
 
 function renderHeader() {
@@ -282,6 +289,7 @@ async function keepAwake() {
   try { if ('wakeLock' in navigator && !wake) wake = await navigator.wakeLock.request('screen'); } catch (_) {}
 }
 document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') askLocations();
   if (document.visibilityState === 'visible' && watchId != null) { wake = null; keepAwake(); lastSent = 0; }
 });
 
